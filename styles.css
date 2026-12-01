@@ -85,6 +85,14 @@ kbd { font: 600 12px/1 var(--sans); padding: 3px 6px; border-radius: 6px; backgr
 .rec:focus-within .rec-del { opacity: 1; }
 @media (hover: hover) and (pointer: fine) { .rec:hover .rec-del { opacity: 1; } }
 @media (hover: none) { .rec-del { opacity: .9; } }
+.passos { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; }
+.aviso { margin: 10px 0 0; font-size: 13px; line-height: 19px; color: #4A4C5C; }
+#dlg-ativar menu { justify-content: space-between; }
+#and-nativo, #and-web { display: flex; flex-direction: column; gap: 14px; }
+#and-nativo[hidden], #and-web[hidden] { display: none; }
+.opt-main .btn-copiar { display: inline-flex; text-decoration: none; }
+.card-atalho.on { background: var(--ink); color: #fff; }
+.card-atalho.on .card-d { color: #B9BCCB; }
 .vazio { color: var(--muted); margin: 0; max-width: 60ch; line-height: 1.5; }
 
 /* ===== Editor ===== */

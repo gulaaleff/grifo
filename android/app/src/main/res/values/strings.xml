@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Grifo</string>
+    <string name="grifar">Grifar no Grifo</string>
+    <string name="servico_nome">Grifo · atalho de print</string>
+    <string name="servico_desc">Deixa o Grifo tirar o print da tela com um toque no botão flutuante ou no bloco das Configurações rápidas. O Grifo não lê o conteúdo das telas nem envia nada para a internet: a imagem fica só no aparelho.</string>
+    <string name="tile_nome">Grifo</string>
+    <string name="tile_capturar">Capturar</string>
+    <string name="tile_ativar">Ativar</string>
+    <string name="bolha_desc">Capturar a tela com o Grifo</string>
+</resources>

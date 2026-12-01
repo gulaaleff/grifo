@@ -1,8 +1,9 @@
 /* Grifo — captura, grifa e cola. Sem dependências, tudo local no aparelho. */
 'use strict';
 
-const VERSAO = '1.0.0';
+const VERSAO = '1.1.0';
 const $ = (s) => document.querySelector(s);
+const nativo = window.GrifoAndroid || null; /* dentro do app Android */
 const isAndroid = /Android/i.test(navigator.userAgent);
 const podeCapturar = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !isAndroid;
 const standalone = matchMedia('(display-mode: standalone)').matches;
@@ -153,6 +154,12 @@ let assinaturaClip = '';
 const assinatura = (b) => b ? b.size + ':' + b.type : '';
 
 async function colar() {
+  if (nativo) {
+    const nome = nativo.lerImagemCopiada();
+    if (nome) window.grifoReceber('captura/' + nome);
+    else toast('Não há imagem copiada agora.', { erro: true });
+    return;
+  }
   try {
     const b = await lerImagemCopiada();
     if (!b) { toast('Não há imagem copiada agora.', { erro: true }); return; }
@@ -647,8 +654,18 @@ function exportar(escala = 1, tipo = 'image/png', q) {
   desenharObjs(g, ed.objs, ed.img);
   return new Promise((r) => c.toBlob(r, tipo, q));
 }
+function paraBase64(blob) {
+  return new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+}
 async function copiarResultado() {
   if (!ed.img) return;
+  if (nativo) {
+    const ok = nativo.copiarImagem(await paraBase64(await exportar()));
+    if (ok) { $('#ed-copiar-t').textContent = 'Copiado!'; setTimeout(() => { $('#ed-copiar-t').textContent = 'Copiar'; }, 1600); toast('Copiado. Agora é só colar no caderno.'); }
+    else toast('Não consegui copiar. Use Compartilhar.', { erro: true });
+    persistir();
+    return;
+  }
   try {
     if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('sem-api');
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': exportar() })]);
@@ -666,6 +683,12 @@ async function copiarResultado() {
 async function salvarArquivo() {
   if (!ed.img) return;
   const b = await exportar();
+  if (nativo) {
+    const ok = nativo.salvarImagem(await paraBase64(b), nomeArquivo());
+    toast(ok ? 'Salvo em Imagens › Grifo.' : 'Não consegui salvar.', { erro: !ok });
+    persistir();
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(b);
   a.download = nomeArquivo();
@@ -675,6 +698,7 @@ async function salvarArquivo() {
   persistir();
 }
 async function compartilhar(silencioso) {
+  if (nativo) return nativo.compartilharImagem(await paraBase64(await exportar()));
   try {
     const b = await exportar();
     const f = new File([b], nomeArquivo(), { type: 'image/png' });
@@ -804,9 +828,10 @@ function montarAtalhos() {
     linha.append(nome, tecla, b);
     box.append(linha);
   });
-  document.querySelectorAll('.sw').forEach((s) => s.setAttribute('aria-checked', String(!!prefs[s.dataset.pref])));
+  document.querySelectorAll('.sw[data-pref]').forEach((s) => s.setAttribute('aria-checked', String(!!prefs[s.dataset.pref])));
+  if (nativo) atualizarNativo();
 }
-document.querySelectorAll('.sw').forEach((s) => s.addEventListener('click', () => {
+document.querySelectorAll('.sw[data-pref]').forEach((s) => s.addEventListener('click', () => {
   prefs[s.dataset.pref] = !prefs[s.dataset.pref];
   salvarPrefs();
   s.setAttribute('aria-checked', String(prefs[s.dataset.pref]));
@@ -843,6 +868,55 @@ async function verificarClipboard(origem) {
 }
 window.addEventListener('focus', () => { if (prefs.recorteWindows && !isAndroid) verificarClipboard('foco'); });
 
+/* ---------- App Android ---------- */
+window.grifoReceber = async (caminho) => {
+  try {
+    const r = await fetch(caminho);
+    if (!r.ok) throw new Error('sem arquivo');
+    abrirEditor(await r.blob());
+  } catch (_) { toast('Não recebi a imagem. Tente de novo.', { erro: true }); }
+};
+window.grifoVoltar = () => {
+  for (const d of document.querySelectorAll('dialog[open]')) { d.close(); return true; }
+  if (!$('#launch').hidden) { $('#launch').hidden = true; return true; }
+  if (vista !== 'home') { irPara('inicio'); return true; }
+  return false;
+};
+window.grifoRetomar = () => { atualizarNativo(); if (vista === 'home') listarRecentes(); };
+window.grifoAtivar = () => { irPara('atalhos'); abrirAtivacao(); };
+
+function abrirAtivacao() { const d = $('#dlg-ativar'); if (!d.open) d.showModal(); }
+function atualizarNativo() {
+  if (!nativo) return;
+  const ativo = !!nativo.servicoAtivo();
+  const card = $('#card-atalho');
+  card.classList.toggle('on', ativo);
+  $('#atalho-t').textContent = ativo ? 'Capturar agora' : 'Ativar atalho de print';
+  $('#atalho-d').textContent = ativo
+    ? 'O Grifo sai da frente e captura a tela de trás. No dia a dia, use o botão flutuante ou o bloco Grifo.'
+    : 'Um toque no botão flutuante tira o print e abre aqui. Leva 1 minuto.';
+  $('#nat-status-t').textContent = ativo ? 'Atalho de print ligado' : 'Atalho de print desligado';
+  $('#nat-status-d').textContent = ativo ? 'Pronto. Use o botão flutuante ou o bloco nas Configurações rápidas.' : 'Ative uma vez e o print passa a ser um toque.';
+  $('#nat-ativar').textContent = ativo ? 'Ajustes' : 'Ativar';
+  $('#nat-bolha').setAttribute('aria-checked', String(!!nativo.bolhaLigada()));
+  if (ativo && $('#dlg-ativar').open) { $('#dlg-ativar').close(); toast('Atalho ligado. Procure o botão na borda da tela.'); }
+}
+function prepararNativo() {
+  $('#card-atalho').hidden = false;
+  $('#and-nativo').hidden = false;
+  $('#and-web').hidden = true;
+  $('#at-windows').hidden = true;
+  $('#card-atalho').addEventListener('click', () => { if (nativo.servicoAtivo()) nativo.capturarPorTras(); else abrirAtivacao(); });
+  $('#nat-ativar').addEventListener('click', () => { if (nativo.servicoAtivo()) nativo.abrirAcessibilidade(); else abrirAtivacao(); });
+  $('#nat-bolha').addEventListener('click', () => { const on = !nativo.bolhaLigada(); nativo.setBolha(on); atualizarNativo(); });
+  $('#nat-ajustes').addEventListener('click', () => nativo.abrirAjustesDoApp());
+  $('#ativar-abrir').addEventListener('click', () => nativo.abrirAcessibilidade());
+  $('#ativar-liberar').addEventListener('click', () => nativo.abrirAjustesDoApp());
+  const v = nativo.versao && nativo.versao();
+  if (v) $('#versao').textContent = 'v' + v + ' (Android)';
+  atualizarNativo();
+}
+
 async function lerCompartilhado() {
   try {
     const cache = await caches.open('grifo-share');
@@ -859,10 +933,12 @@ async function iniciar() {
   montarDock();
   atualizarTeclaCaptura();
   $('#btn-capturar').hidden = !podeCapturar;
-  $('#card-dica').hidden = podeCapturar;
+  $('#card-dica').hidden = podeCapturar || isAndroid;
+  $('#card-apk').hidden = !isAndroid || !!nativo;
   (isAndroid ? $('#at-android .aqui') : $('#at-windows .aqui')).hidden = false;
   if (!isAndroid) $('.at-grid').prepend($('#at-windows'));
-  $('#ed-compartilhar').hidden = !navigator.canShare;
+  $('#ed-compartilhar').hidden = !navigator.canShare && !nativo;
+  if (nativo) prepararNativo();
 
   $('#btn-colar').addEventListener('click', colar);
   $('#btn-galeria').addEventListener('click', escolherArquivo);
@@ -880,7 +956,7 @@ async function iniciar() {
   window.addEventListener('appinstalled', () => { $('#btn-instalar').hidden = true; toast('Grifo instalado.'); });
   $('#btn-instalar').addEventListener('click', async () => { if (!promptInstalar) return; promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; $('#btn-instalar').hidden = true; });
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && !nativo) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   const params = new URLSearchParams(location.search);
   const acao = params.get('acao');
@@ -900,6 +976,7 @@ async function iniciar() {
     if (podeCapturar) pedirToque('Pressione Enter para escolher a tela', 'Capturar tela', capturar);
     return;
   }
+  if (nativo) return;
   if (prefs.colarAoAbrir) verificarClipboard('inicio');
   else if (await permissaoClipboard() === 'granted') { try { assinaturaClip = assinatura(await lerImagemCopiada()); } catch (_) { /* nada */ } }
 }

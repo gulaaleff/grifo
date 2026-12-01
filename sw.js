@@ -1,5 +1,5 @@
 /* Service worker do Grifo: funciona offline e recebe imagens do Compartilhar do Android. */
-const VERSAO = 'grifo-v1.0.0';
+const VERSAO = 'grifo-v1.1.0';
 const ARQUIVOS = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',

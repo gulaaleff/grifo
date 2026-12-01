@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystoreFile = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'io.github.gulaaleff.grifo'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.gulaaleff.grifo'
+        minSdk 30
+        targetSdk 34
+        versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())
+        versionName '1.1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile) {
+                storeFile file(keystoreFile)
+                storePassword System.getenv('KEYSTORE_PASS')
+                keyAlias 'grifo'
+                keyPassword System.getenv('KEYSTORE_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystoreFile ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

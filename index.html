@@ -42,6 +42,16 @@
       <span class="card-t">Da galeria</span>
       <span class="card-d">Escolhe um print que você já tirou.</span>
     </button>
+    <button id="card-atalho" class="card card-atalho pr" hidden>
+      <span class="card-ic ic-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M21 16v5h-5M16 3h5v5M8 21H3v-5"/><path d="M7 13.5l10-2.5"/></svg></span>
+      <span class="card-t" id="atalho-t">Ativar atalho de print</span>
+      <span class="card-d" id="atalho-d">Um toque no botão flutuante tira o print e abre aqui. Leva 1 minuto.</span>
+    </button>
+    <a id="card-apk" class="card pr" href="https://github.com/gulaaleff/grifo/releases/download/android/grifo.apk" hidden>
+      <span class="card-ic ic-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></span>
+      <span class="card-t">Baixar app Android</span>
+      <span class="card-d">Com botão flutuante e bloco nas Configurações rápidas: um toque tira o print e abre o Grifo.</span>
+    </a>
     <button id="btn-capturar" class="card pr" hidden>
       <span class="card-ic ic-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3z"/><path d="M8 21h8M12 17v4"/></svg></span>
       <span class="card-t">Capturar tela</span>
@@ -106,25 +116,47 @@
     <div class="at-card" id="at-android">
       <div class="at-h"><span class="tag tag-lime">Android</span><h2>Tablet e celular</h2><span class="aqui" hidden>este aparelho</span></div>
 
-      <div class="opt opt-main">
-        <span class="num">1</span>
-        <div><b>Print do Android → Compartilhar → Grifo</b> <span class="badge">principal</span>
-        <p>Depois de instalado, o Grifo aparece na lista do Compartilhar. Ele abre direto no editor, com o print carregado.</p></div>
+      <div id="and-nativo" hidden>
+        <div class="opt opt-main opt-row">
+          <span class="num">1</span>
+          <div class="grow"><b id="nat-status-t">Atalho de print desligado</b><p id="nat-status-d">Ative uma vez e o print passa a ser um toque.</p></div>
+          <button id="nat-ativar" class="btn-copiar pr">Ativar</button>
+        </div>
+        <div class="opt opt-row">
+          <span class="num">2</span>
+          <div class="grow"><b>Botão flutuante</b><p>Fica na borda da tela, por cima dos outros apps. Toque para capturar, arraste para mudar de lugar. Some quando o Grifo está aberto.</p></div>
+          <button id="nat-bolha" class="sw" role="switch" aria-label="Botão flutuante"><span></span></button>
+        </div>
+        <div class="opt">
+          <span class="num">3</span>
+          <div><b>Bloco nas Configurações rápidas</b>
+          <p>Puxe a Central de controle de cima para baixo, toque no lápis (Editar), procure <b>Grifo</b> e arraste para cima. Um toque no bloco fecha o painel e tira o print.</p></div>
+        </div>
+        <div class="opt">
+          <span class="num">4</span>
+          <div><b>Print do sistema também funciona</b>
+          <p>Deslize três dedos para baixo, toque em Compartilhar e escolha <b>Grifar no Grifo</b>.</p></div>
+        </div>
+        <div class="opt opt-fut">
+          <b>No Xiaomi, para o atalho não parar sozinho</b>
+          <p>Em Ajustes do app → Grifo: ligue <b>Início automático</b> e, em Economia de bateria, escolha <b>Sem restrições</b>.</p>
+          <button id="nat-ajustes" class="link" style="align-self:flex-start">Abrir ajustes do Grifo</button>
+        </div>
       </div>
-      <div class="opt">
-        <span class="num">2</span>
-        <div><b>Toque longo no ícone do Grifo</b>
-        <div class="chips"><span>Colar e grifar</span><span>Da galeria</span><span>Última captura</span></div>
-        <p>Arraste qualquer um para a tela inicial e ele vira um botão próprio.</p></div>
-      </div>
-      <div class="opt opt-row">
-        <span class="num">3</span>
-        <div class="grow"><b>Ao abrir, usar a imagem copiada</b><p>Copiou uma imagem em outro app? O Grifo já abre com ela.</p></div>
-        <button class="sw" data-pref="colarAoAbrir" role="switch" aria-label="Ao abrir, usar a imagem copiada"><span></span></button>
-      </div>
-      <div class="opt opt-fut">
-        <b>Fica para uma versão nativa</b>
-        <p>Botão flutuante, bloco nas Configurações rápidas e agitar para capturar. Um app instalado pela web não tem acesso a esses recursos.</p>
+
+      <div id="and-web">
+        <div class="opt opt-main">
+          <span class="num">1</span>
+          <div><b>Instale o app Android</b> <span class="badge">recomendado</span>
+          <p>Com ele você ganha um botão flutuante e um bloco nas Configurações rápidas. Um toque tira o print e já abre o editor.</p>
+          <a class="btn-copiar pr" href="https://github.com/gulaaleff/grifo/releases/download/android/grifo.apk" style="margin-top:10px">Baixar grifo.apk</a>
+          <p>O app não está na Play Store. Ao abrir o arquivo, permita instalar de fonte desconhecida.</p></div>
+        </div>
+        <div class="opt">
+          <span class="num">2</span>
+          <div><b>Sem o app</b>
+          <p>Tire o print do jeito do Android (três dedos para baixo, ou botões ligar + volume) e toque em Compartilhar → Grifo. Funciona depois de instalar este site como app pelo Chrome.</p></div>
+        </div>
       </div>
     </div>
 
@@ -162,6 +194,23 @@
     <button id="launch-x" class="link">Agora não</button>
   </div>
 </div>
+
+<dialog id="dlg-ativar">
+  <form method="dialog">
+    <p class="dlg-l">Ativar o atalho de print</p>
+    <ol class="passos">
+      <li>Toque em <b>Abrir acessibilidade</b>.</li>
+      <li>Em <b>Apps baixados</b> (ou Serviços instalados), toque em <b>Grifo · atalho de print</b>.</li>
+      <li>Ligue a chave e confirme. Volte para o Grifo.</li>
+    </ol>
+    <p class="aviso">A chave está cinza ou aparece "Configuração restrita"? O Android bloqueia apps instalados fora da loja. Toque em <b>Liberar</b>, depois no menu ⋮ do canto superior e em <b>Permitir configurações restritas</b>. Então repita os passos.</p>
+    <menu>
+      <button type="button" id="ativar-liberar" class="link">Liberar</button>
+      <button type="button" id="ativar-abrir" class="btn-copiar pr">Abrir acessibilidade</button>
+    </menu>
+    <p class="aviso">O Grifo usa a acessibilidade só para tirar o print e mostrar o botão. Ele não lê o que está na tela e não envia nada para a internet.</p>
+  </form>
+</dialog>
 
 <dialog id="dlg-texto">
   <form method="dialog">

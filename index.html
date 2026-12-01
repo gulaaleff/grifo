@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F6F4FB">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Grifo: capture a tela, grife, anote e cole no seu caderno de estudos.">
+<title>Grifo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- INÍCIO -->
+<section id="v-home" class="view home" aria-label="Início">
+  <header class="home-top">
+    <h1 class="wordmark"><span class="wm-band" aria-hidden="true"></span><span class="wm-text">grifo</span></h1>
+    <span class="tagline">printou, grifou, colou.</span>
+    <span class="grow"></span>
+    <button id="btn-instalar" class="pill pr" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Instalar
+    </button>
+    <a href="#atalhos" class="pill pr">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3zM8 14h8"/><path d="M7 10.5h.01M11 10.5h.01M15 10.5h.01"/></svg>Atalhos
+    </a>
+  </header>
+
+  <div class="cards">
+    <button id="btn-colar" class="card card-main pr">
+      <span class="card-ic ic-dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/></svg></span>
+      <span class="card-t">Colar e grifar</span>
+      <span class="card-d">Pega a imagem copiada e abre no editor.</span>
+    </button>
+    <button id="btn-galeria" class="card pr">
+      <span class="card-ic ic-pink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 15l4-4 4 4 3-3 5 5"/></svg></span>
+      <span class="card-t">Da galeria</span>
+      <span class="card-d">Escolhe um print que você já tirou.</span>
+    </button>
+    <button id="btn-capturar" class="card pr" hidden>
+      <span class="card-ic ic-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3z"/><path d="M8 21h8M12 17v4"/></svg></span>
+      <span class="card-t">Capturar tela</span>
+      <span class="card-d">Escolha a tela ou a janela. <kbd id="kbd-capturar">Ctrl+Shift+G</kbd></span>
+    </button>
+    <div id="card-dica" class="card card-info">
+      <span class="card-ic ic-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M17 6v14"/><path d="M4 7l3-3 3 3M14 17l3 3 3-3"/></svg></span>
+      <span class="card-t">Mais rápido ainda</span>
+      <span class="card-d">Tire o print e toque em <b>Compartilhar → Grifo</b>. Nem precisa abrir o app antes.</span>
+    </div>
+  </div>
+
+  <div class="rec-head">
+    <h2>Recentes</h2>
+    <span class="muted">só neste aparelho · somem em 30 dias</span>
+  </div>
+  <div id="recentes" class="recentes"></div>
+  <p id="rec-vazio" class="vazio" hidden>Nenhuma captura ainda. Cole uma imagem, escolha da galeria ou compartilhe um print com o Grifo.</p>
+  <input id="file" type="file" accept="image/*" hidden>
+</section>
+
+<!-- EDITOR -->
+<section id="v-editor" class="view editor" aria-label="Editor" hidden>
+  <div class="ed-top">
+    <button id="ed-voltar" class="sq pr" aria-label="Voltar ao início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ed-title"><span class="dot" aria-hidden="true"></span><span id="ed-titulo">Captura</span></div>
+    <span class="grow"></span>
+    <div class="grp">
+      <button id="ed-desfazer" class="ib pr" aria-label="Desfazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button id="ed-refazer" class="ib pr" aria-label="Refazer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    </div>
+    <button id="ed-compartilhar" class="sq pr" aria-label="Compartilhar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg></button>
+    <button id="ed-salvar" class="pill pr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span class="hide-sm">Salvar</span></button>
+    <button id="ed-copiar" class="btn-copiar pr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/></svg><span id="ed-copiar-t">Copiar</span></button>
+  </div>
+
+  <div id="stage" class="stage">
+    <canvas id="cv"></canvas>
+  </div>
+
+  <div id="crop-bar" class="crop-bar" hidden>
+    <span>Arraste para recortar</span>
+    <button id="crop-tudo" class="pill pr">Imagem toda</button>
+    <button id="crop-ok" class="btn-copiar pr">Aplicar</button>
+  </div>
+
+  <div id="bottom" class="bottom">
+    <div id="toolchip" class="toolchip" aria-live="polite"></div>
+    <nav id="dock" class="dock" aria-label="Ferramentas"></nav>
+  </div>
+</section>
+
+<!-- ATALHOS -->
+<section id="v-atalhos" class="view atalhos" aria-label="Atalhos" hidden>
+  <header class="at-top">
+    <a href="#inicio" class="sq pr" aria-label="Voltar ao início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1>Atalhos</h1>
+    <span class="muted">como o print chega ao Grifo, em cada aparelho</span>
+  </header>
+
+  <div class="at-grid">
+    <div class="at-card" id="at-android">
+      <div class="at-h"><span class="tag tag-lime">Android</span><h2>Tablet e celular</h2><span class="aqui" hidden>este aparelho</span></div>
+
+      <div class="opt opt-main">
+        <span class="num">1</span>
+        <div><b>Print do Android → Compartilhar → Grifo</b> <span class="badge">principal</span>
+        <p>Depois de instalado, o Grifo aparece na lista do Compartilhar. Ele abre direto no editor, com o print carregado.</p></div>
+      </div>
+      <div class="opt">
+        <span class="num">2</span>
+        <div><b>Toque longo no ícone do Grifo</b>
+        <div class="chips"><span>Colar e grifar</span><span>Da galeria</span><span>Última captura</span></div>
+        <p>Arraste qualquer um para a tela inicial e ele vira um botão próprio.</p></div>
+      </div>
+      <div class="opt opt-row">
+        <span class="num">3</span>
+        <div class="grow"><b>Ao abrir, usar a imagem copiada</b><p>Copiou uma imagem em outro app? O Grifo já abre com ela.</p></div>
+        <button class="sw" data-pref="colarAoAbrir" role="switch" aria-label="Ao abrir, usar a imagem copiada"><span></span></button>
+      </div>
+      <div class="opt opt-fut">
+        <b>Fica para uma versão nativa</b>
+        <p>Botão flutuante, bloco nas Configurações rápidas e agitar para capturar. Um app instalado pela web não tem acesso a esses recursos.</p>
+      </div>
+    </div>
+
+    <div class="at-card at-dark" id="at-windows">
+      <div class="at-h"><span class="tag tag-blue">Windows</span><h2>PC</h2><span class="aqui" hidden>este aparelho</span><span class="grow"></span><button id="bind-reset" class="link">Restaurar padrão</button></div>
+      <p class="hint">Toque em Alterar e pressione as teclas. Esc cancela.</p>
+      <div id="binds" class="binds"></div>
+
+      <div class="opt-d opt-row">
+        <div class="grow"><b>Usar Win+Shift+S do Windows</b><p>Recorte com a ferramenta do Windows. Ao voltar para o Grifo, o recorte já aparece.</p></div>
+        <button class="sw" data-pref="recorteWindows" role="switch" aria-label="Usar Win+Shift+S do Windows"><span></span></button>
+      </div>
+      <div class="opt-d opt-row">
+        <div class="grow"><b>Ao abrir, ir direto para a captura</b><p>Combina com a tecla global abaixo: um atalho e você já escolhe a tela.</p></div>
+        <button class="sw" data-pref="capturarAoAbrir" role="switch" aria-label="Ao abrir, ir direto para a captura"><span></span></button>
+      </div>
+      <div class="opt-d">
+        <b>Tecla global, com o Grifo fechado</b>
+        <ol>
+          <li>Instale o Grifo pelo Edge ou Chrome.</li>
+          <li>No Menu Iniciar, clique com o botão direito em Grifo → Abrir local do arquivo.</li>
+          <li>Botão direito no atalho Grifo → Propriedades → Tecla de atalho (ex.: Ctrl+Alt+G).</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <p class="versao">Grifo <span id="versao"></span> · as capturas ficam só neste aparelho, nada é enviado para servidor.</p>
+</section>
+
+<!-- Sobreposição de início rápido (precisa de um toque do usuário) -->
+<div id="launch" class="launch" hidden>
+  <div class="launch-box">
+    <p id="launch-msg">Toque para colar a imagem copiada</p>
+    <button id="launch-go" class="btn-copiar big pr">Colar</button>
+    <button id="launch-x" class="link">Agora não</button>
+  </div>
+</div>
+
+<dialog id="dlg-texto">
+  <form method="dialog">
+    <label for="txt" class="dlg-l">Texto da anotação</label>
+    <textarea id="txt" rows="3" maxlength="300" placeholder="Ex.: cai na prova!" enterkeyhint="done"></textarea>
+    <menu>
+      <button value="cancel" class="link">Cancelar</button>
+      <button value="ok" id="txt-ok" class="btn-copiar pr">Adicionar</button>
+    </menu>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toast-t"></span><button id="toast-a" class="link" hidden></button></div>
+
+<script src="app.js"></script>
+</body>
+</html>
